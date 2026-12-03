@@ -9,9 +9,17 @@ targets:
     type: application
     platform: iOS
     deploymentTarget: "17.0"
+
     sources:
       - Dolphy.swift
       - DolphyApp.swift
+
+    info:
+      properties:
+        NSLocalNetworkUsageDescription: "Dolphy utilise le réseau local pour communiquer avec votre Samsung Smart TV."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.roby.dolphy
