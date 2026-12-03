@@ -1,4 +1,3 @@
-
 import SwiftUI
 import AVFoundation
 import CoreBluetooth
@@ -165,59 +164,5 @@ struct DolphyHome: View {
         Button(action: action) {
             HStack(spacing: 15) {
                 Image(systemName: symbol)
-                    .font(.title2)
-                    .foregroundStyle(.cyan)
-                    .frame(width: 35)
-
-                VStack(alignment: .leading) {
-                    Text(title)
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                    Text(subtitle)
-                        .font(.caption)
-                        .foregroundStyle(.gray)
-                }
-
-                Spacer()
-
-                Image(systemName: "chevron.right")
-                    .foregroundStyle(.cyan)
-            }
-            .padding()
-            .background(.white.opacity(0.07))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .
         }
-        .buttonStyle(.plain)
-    }
-
-    func tab(_ name: String, _ symbol: String) -> some View {
-        Button {
-            selected = name
-        } label: {
-            VStack(spacing: 5) {
-                Image(systemName: symbol)
-                Text(name).font(.caption2)
-            }
-            .foregroundStyle(selected == name ? .cyan : .gray)
-            .frame(maxWidth: .infinity)
-        }
-    }
-
-    func toggleTorch() {
-        guard let device = AVCaptureDevice.default(for: .video),
-              device.hasTorch else { return }
-
-        do {
-            try device.lockForConfiguration()
-            if torch {
-                device.torchMode = .off
-            } else {
-                try device.setTorchModeOn(level: 1)
-            }
-            torch.toggle()
-            device.unlockForConfiguration()
-        } catch {
-            print(error)
-        }
-    }
-}
