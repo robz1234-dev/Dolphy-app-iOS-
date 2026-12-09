@@ -25,3 +25,4 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "5.0"
+
