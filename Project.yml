@@ -10,8 +10,8 @@ targets:
     deploymentTarget: "17.0"
 
     sources:
-      - path: Dolphy.swift
-      - path: DolphyApp.swift
+      - Dolphy.swift
+      - DolphyApp.swift
 
     info:
       properties:
