@@ -1,5 +1,5 @@
 
-name: Build Dolphy iOS
+name: Build Dolphy app
 
 on:
   workflow_dispatch:
