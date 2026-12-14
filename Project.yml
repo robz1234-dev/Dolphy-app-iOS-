@@ -13,16 +13,10 @@ targets:
       - Dolphy.swift
       - DolphyApp.swift
 
-    info:
-      properties:
-        NSLocalNetworkUsageDescription: "Dolphy utilise le réseau local pour communiquer avec votre Samsung Smart TV."
-        NSAppTransportSecurity:
-          NSAllowsLocalNetworking: true
-
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.roby.dolphy
-        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Dolphy utilise le réseau local pour communiquer avec votre Samsung Smart TV."
         SWIFT_VERSION: "5.0"
-
