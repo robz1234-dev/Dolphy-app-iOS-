@@ -19,4 +19,6 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Dolphy utilise le réseau local pour communiquer avec votre Samsung Smart TV."
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "Dolphy utilise le Bluetooth pour détecter les appareils Bluetooth LE à proximité."
+        INFOPLIST_KEY_NSCameraUsageDescription: "Dolphy utilise l’accès à la caméra pour contrôler le flash de l’iPhone."
         SWIFT_VERSION: "5.0"
