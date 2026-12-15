@@ -8,7 +8,6 @@ import android.bluetooth.le.ScanResult
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.camera2.CameraManager
-import android.hardware.ConsumerIrManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Base64
@@ -74,9 +73,6 @@ private fun DolphyApp() {
     var socket by remember { mutableStateOf<WebSocket?>(null) }
     val client = remember { OkHttpClient.Builder().readTimeout(0, TimeUnit.MILLISECONDS).build() }
     var pendingAction by remember { mutableStateOf("") }
-    val irManager = remember { context.getSystemService(Context.CONSUMER_IR_SERVICE) as? ConsumerIrManager }
-    val irAvailable = remember { irManager?.hasIrEmitter() == true }
-    var irStatus by remember { mutableStateOf(if (irAvailable) "Émetteur infrarouge détecté" else "Aucun émetteur IR intégré détecté") }
 
     fun requiredBluetoothPermissions(): Array<String> =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -215,47 +211,6 @@ private fun DolphyApp() {
         else tvStatus = "Commande envoyée : $key"
     }
 
-    // Samsung IR protocol: 38 kHz carrier, 32-bit address/command frame.
-    // These standard codes are a starting profile; TV models may differ.
-    fun sendSamsungIrKey(command: Int) {
-        val manager = irManager
-        if (manager == null || !irAvailable) {
-            irStatus = "IR indisponible : branche un émetteur compatible ou utilise le Wi-Fi."
-            return
-        }
-        try {
-            val address = 0x07
-            val frame = (address.toLong()) or
-                ((address xor 0xFF).toLong() shl 8) or
-                (command.toLong() shl 16) or
-                ((command xor 0xFF).toLong() shl 24)
-            val pattern = mutableListOf<Int>()
-            pattern.add(4500); pattern.add(4500)
-            for (bit in 0 until 32) {
-                pattern.add(560)
-                pattern.add(if (((frame shr bit) and 1L) == 1L) 1690 else 560)
-            }
-            pattern.add(560)
-            manager.transmit(38000, pattern.toIntArray())
-            irStatus = "Signal infrarouge envoyé (profil Samsung)."
-        } catch (e: Exception) {
-            irStatus = "Erreur IR : ${e.localizedMessage ?: "transmission impossible"}"
-        }
-    }
-
-    fun powerTvOneButton() {
-        var sent = false
-        if (tvConnected) {
-            sendTvKey("KEY_POWER")
-            sent = true
-        }
-        if (irAvailable) {
-            sendSamsungIrKey(0x02)
-            sent = true
-        }
-        if (!sent) tvStatus = "Connecte la TV en Wi-Fi ou utilise un émetteur IR intégré."
-    }
-
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { results ->
@@ -379,25 +334,14 @@ private fun DolphyApp() {
                                 Text(tvStatus, color = if (tvConnected) Color.Green else Cyan, fontSize = 12.sp)
                                 HorizontalDivider(color = Color.DarkGray)
                                 Text("TÉLÉCOMMANDE", color = Cyan, fontWeight = FontWeight.Bold)
-                                Button(onClick = { powerTvOneButton() }, modifier = Modifier.fillMaxWidth()) {
-                                    Text("⏻  POWER TV — IR + Wi-Fi", fontWeight = FontWeight.Bold)
-                                }
-                                Text("Infrarouge : $irStatus", color = Cyan, fontSize = 11.sp)
-                                Text("Les commandes IR ci-dessous utilisent le profil Samsung de base ; certains modèles nécessitent des codes différents.", color = Color.LightGray, fontSize = 10.sp)
+                                TvKeyButton("Marche / veille", "KEY_POWER", ::sendTvKey)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     TvKeyButton("−", "KEY_VOLDOWN", ::sendTvKey, Modifier.weight(1f))
                                     TvKeyButton("Muet", "KEY_MUTE", ::sendTvKey, Modifier.weight(1f))
                                     TvKeyButton("+", "KEY_VOLUP", ::sendTvKey, Modifier.weight(1f))
                                 }
                                 TvKeyButton("Accueil TV", "KEY_HOME", ::sendTvKey)
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(onClick = { sendSamsungIrKey(0x0B) }, modifier = Modifier.weight(1f), enabled = irAvailable) { Text("IR Vol −") }
-                                    Button(onClick = { sendSamsungIrKey(0x0F) }, modifier = Modifier.weight(1f), enabled = irAvailable) { Text("IR Muet") }
-                                    Button(onClick = { sendSamsungIrKey(0x07) }, modifier = Modifier.weight(1f), enabled = irAvailable) { Text("IR Vol +") }
-                                }
-                                OutlinedButton(onClick = { sendSamsungIrKey(0x02) }, modifier = Modifier.fillMaxWidth(), enabled = irAvailable) {
-                                    Text("Tester POWER infrarouge")
-                                }
+
                                 TvKeyButton("↑", "KEY_UP", ::sendTvKey)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     TvKeyButton("←", "KEY_LEFT", ::sendTvKey, Modifier.weight(1f))
