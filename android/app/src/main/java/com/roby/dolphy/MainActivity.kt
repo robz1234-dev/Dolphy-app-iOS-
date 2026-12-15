@@ -391,9 +391,9 @@ private fun DolphyApp() {
                                 }
                                 TvKeyButton("Accueil TV", "KEY_HOME", ::sendTvKey)
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    TvKeyButton("IR Volume −", "KEY_VOLDOWN", ::sendTvKey, Modifier.weight(1f))
-                                    TvKeyButton("IR Muet", "KEY_MUTE", ::sendTvKey, Modifier.weight(1f))
-                                    TvKeyButton("IR Volume +", "KEY_VOLUP", ::sendTvKey, Modifier.weight(1f))
+                                    Button(onClick = { sendSamsungIrKey(0x0B) }, modifier = Modifier.weight(1f), enabled = irAvailable) { Text("IR Vol −") }
+                                    Button(onClick = { sendSamsungIrKey(0x0F) }, modifier = Modifier.weight(1f), enabled = irAvailable) { Text("IR Muet") }
+                                    Button(onClick = { sendSamsungIrKey(0x07) }, modifier = Modifier.weight(1f), enabled = irAvailable) { Text("IR Vol +") }
                                 }
                                 OutlinedButton(onClick = { sendSamsungIrKey(0x02) }, modifier = Modifier.fillMaxWidth(), enabled = irAvailable) {
                                     Text("Tester POWER infrarouge")
