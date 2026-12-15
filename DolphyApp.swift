@@ -164,6 +164,12 @@ final class SamsungRemote: ObservableObject {
         }
     }
 
+    // Bouton universel principal : utilise la connexion réseau Samsung.
+    // L’IR externe sera activé via le SDK du modèle d’adaptateur choisi.
+    func powerTV() {
+        sendKey("KEY_POWER")
+    }
+
     func sendKey(_ key: String) {
         guard let socket else {
             status = "Connecte d’abord la télévision."
@@ -368,14 +374,41 @@ struct DolphyHome: View {
                 Text("TÉLÉCOMMANDE").font(.caption.bold())
                     .tracking(2).foregroundStyle(.cyan)
 
-                remoteButton("KEY_POWER", "power", title: "Marche / veille")
-                    .tint(.red)
+                Button { tv.powerTV() } label: {
+                    Label("POWER TV — ALLUMER / ÉTEINDRE", systemImage: "power")
+                        .font(.headline.bold())
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 17)
+                        .background(Color.red.opacity(0.85))
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                }
+                .buttonStyle(.plain)
+                Text("Télécommande réseau Wi-Fi. L’iPhone ne possède pas d’émetteur infrarouge intégré ; un adaptateur IR compatible et son SDK seront nécessaires pour activer l’IR.")
+                    .font(.caption2).foregroundStyle(.orange)
+                    .multilineTextAlignment(.center)
                 HStack {
                     remoteButton("KEY_VOLDOWN", "minus")
                     remoteButton("KEY_MUTE", "speaker.slash.fill")
                     remoteButton("KEY_VOLUP", "plus")
                 }
                 remoteButton("KEY_HOME", "house.fill", title: "Accueil TV")
+                remoteButton("KEY_SOURCE", "rectangle.on.rectangle", title: "Source / HDMI")
+                HStack {
+                    remoteButton("KEY_MUTE", "speaker.slash.fill")
+                    remoteButton("KEY_VOLUP", "speaker.wave.2.fill")
+                    remoteButton("KEY_VOLDOWN", "speaker.wave.1.fill")
+                }
+                HStack {
+                    remoteButton("KEY_CHUP", "chevron.up.2", title: "Chaîne +")
+                    remoteButton("KEY_CHDOWN", "chevron.down.2", title: "Chaîne −")
+                }
+                HStack {
+                    remoteButton("KEY_RED", "r.circle.fill", title: "Rouge")
+                    remoteButton("KEY_GREEN", "g.circle.fill", title: "Vert")
+                    remoteButton("KEY_YELLOW", "y.circle.fill", title: "Jaune")
+                    remoteButton("KEY_BLUE", "b.circle.fill", title: "Bleu")
+                }
                 VStack(spacing: 8) {
                     remoteButton("KEY_UP", "chevron.up")
                     HStack {
